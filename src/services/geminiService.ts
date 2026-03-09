@@ -1,11 +1,18 @@
 import { GoogleGenAI, Type } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
+let ai: GoogleGenAI | null = null;
+
+function getAI(): GoogleGenAI {
+  if (!ai) {
+    ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "placeholder" });
+  }
+  return ai;
+}
 
 export const geminiService = {
   generateDevotional: async (topic: string) => {
     try {
-      const response = await ai.models.generateContent({
+      const response = await getAI().models.generateContent({
         model: "gemini-3-flash-preview",
         contents: `Generate a biblical devotional about: ${topic}. 
         Include a title, a relevant Bible verse (including the book, chapter, and verse citation), the main content, a reflection question, and a short prayer.`,
